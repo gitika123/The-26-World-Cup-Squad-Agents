@@ -1,0 +1,51 @@
+# =============================================================================
+# The 26 — one-command local/prod-like stack
+#
+#   cd the26
+#   docker compose up --build
+#   → frontend http://localhost:5173  ·  backend http://localhost:8080/api/health
+#
+# Keyless by default: the backend seeds its own embedded Qdrant on first boot.
+# Drop a the26/.env next to this file to flip on Lyzr / Enkrypt / Qdrant Cloud —
+# it is passed through to the backend only (never baked into images).
+# =============================================================================
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: the26-backend
+    env_file:
+      - path: .env
+        required: false          # keyless run works with no .env at all
+    environment:
+      PORT: "8080"
+    ports:
+      - "8080:8080"
+    volumes:
+      # Persist the seeded embedded Qdrant store between restarts (keyless mode).
+      - qdrant_local:/app/backend/qdrant_local
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: the26-frontend
+    environment:
+      BACKEND_URL: http://backend:8080
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  qdrant_local:
