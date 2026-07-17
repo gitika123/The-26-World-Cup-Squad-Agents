@@ -1,0 +1,182 @@
+/* ============================================================
+   ROSTER REVEAL — broadcast squad-announcement finale styles
+   (scoped to src/components/reveal/**; theme tokens per §8)
+   ============================================================ */
+
+/* ---- reveal takeover -------------------------------------------------- */
+@keyframes reveal-masthead-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(1.03);
+    letter-spacing: 0.08em;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    letter-spacing: -0.04em;
+  }
+}
+.reveal-masthead {
+  animation: reveal-masthead-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes reveal-sub-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.reveal-sub {
+  animation: reveal-sub-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+
+/* announcement card flip-in (staggered via inline animation-delay) */
+@keyframes reveal-card-flip {
+  0% {
+    opacity: 0;
+    transform: perspective(700px) rotateX(84deg) translateY(10px);
+  }
+  60% {
+    opacity: 1;
+    transform: perspective(700px) rotateX(-8deg) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(700px) rotateX(0deg);
+  }
+}
+.reveal-card {
+  animation: reveal-card-flip 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: center 75%;
+  backface-visibility: hidden;
+}
+
+/* debated picks land with a gold flash */
+@keyframes reveal-flash-gold {
+  0% {
+    box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.95), 0 0 34px rgba(201, 162, 39, 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.25), 0 0 0 rgba(201, 162, 39, 0);
+  }
+}
+.reveal-flash-gold {
+  animation: reveal-flash-gold 1.3s ease-out 0.25s both;
+}
+
+/* director overrides land with a hot-orange flash */
+@keyframes reveal-flash-hot {
+  0% {
+    box-shadow: 0 0 0 2px rgba(228, 87, 46, 0.95), 0 0 34px rgba(228, 87, 46, 0.65);
+  }
+  100% {
+    box-shadow: 0 0 0 1px rgba(228, 87, 46, 0.3), 0 0 0 rgba(228, 87, 46, 0);
+  }
+}
+.reveal-flash-hot {
+  animation: reveal-flash-hot 1.3s ease-out 0.25s both;
+}
+
+/* position-group heading sweeps in before its cards */
+@keyframes reveal-group-in {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.reveal-group-label {
+  animation: reveal-group-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* subtle broadcast scanline shimmer across the takeover */
+@keyframes reveal-sheen-drift {
+  from {
+    transform: translateX(-60%);
+  }
+  to {
+    transform: translateX(160%);
+  }
+}
+.reveal-sheen {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 42%;
+  background: linear-gradient(100deg, transparent, rgba(201, 162, 39, 0.06), transparent);
+  animation: reveal-sheen-drift 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ---- formation pitch --------------------------------------------------- */
+@keyframes starter-land {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -42%) scale(0.6);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -52%) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+.starter-node {
+  animation: starter-land 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.surname-plate {
+  background: linear-gradient(180deg, rgba(16, 32, 26, 0.92), rgba(10, 22, 18, 0.96));
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+}
+
+/* bench rail entries rise in */
+@keyframes bench-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.bench-entry {
+  animation: bench-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---- reduced motion: collapse everything to a simple fade -------------- */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-masthead,
+  .reveal-sub,
+  .reveal-card,
+  .reveal-group-label,
+  .starter-node,
+  .bench-entry {
+    animation: reveal-sub-in 0.01ms both;
+  }
+  .reveal-flash-gold,
+  .reveal-flash-hot,
+  .reveal-sheen {
+    animation: none;
+  }
+}
+
+/* ---- print: the pitch prints as part of the verdict sheet -------------- */
+@media print {
+  .reveal-sheen {
+    display: none !important;
+  }
+  .surname-plate {
+    border-color: #8f7218 !important;
+  }
+}

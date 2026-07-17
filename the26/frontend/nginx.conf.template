@@ -1,0 +1,49 @@
+# The 26 — nginx site template (frontend container).
+# Rendered by the official nginx image's envsubst hook at container start:
+#   /etc/nginx/templates/default.conf.template → /etc/nginx/conf.d/default.conf
+# Only defined env vars (${PORT}, ${BACKEND_URL}) are substituted; nginx
+# runtime vars like $uri are left intact.
+#
+# PORT        — listen port (default 80 via Dockerfile ENV; PaaS hosts that
+#               inject $PORT, e.g. Railway/Cloud Run, just work).
+# BACKEND_URL — scheme://host[:port] with NO trailing slash and NO path,
+#               e.g. http://backend:8080 (compose) or https://the26-backend.onrender.com.
+#               The full original URI (/api/...) is forwarded as-is — the backend serves /api.
+
+server {
+    listen ${PORT};
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # gzip static assets
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    # ---- API + SSE proxy ----------------------------------------------------
+    location /api/ {
+        proxy_pass ${BACKEND_URL};
+
+        proxy_http_version 1.1;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+
+        # SSE: never buffer, never cache, keep the stream open for a full
+        # committee session (arguments stream for minutes, not seconds).
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+
+        # Support https upstreams (e.g. proxying to a Render backend URL).
+        proxy_ssl_server_name on;
+    }
+
+    # ---- SPA ----------------------------------------------------------------
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

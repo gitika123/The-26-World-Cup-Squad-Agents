@@ -1,0 +1,915 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   THE 26 — "Federation War Room" theme (CONTRACTS.md §8)
+   ============================================================ */
+
+:root {
+  color-scheme: dark;
+  --gold: #c9a227;
+  --hot: #e4572e;
+  --pitchline: #2a5c45;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-pitch-950 text-ink font-body antialiased;
+  background-color: #0a1612;
+}
+
+::selection {
+  background: rgba(201, 162, 39, 0.35);
+  color: #edf5f0;
+}
+
+/* Gold focus ring for keyboard navigation — never the browser default */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid rgba(201, 162, 39, 0.9);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Stats always line up — tabular figures wherever JetBrains Mono appears */
+.font-mono,
+pre,
+code {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Slim, on-theme scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #1e3a2f transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #1e3a2f;
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: #2a5c45;
+}
+
+/* Feed / judges panel scroll areas — extra-thin, green-tinted */
+.scroll-feed {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(42, 92, 69, 0.85) transparent;
+}
+.scroll-feed::-webkit-scrollbar {
+  width: 6px;
+}
+.scroll-feed::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #1e3a2f, #2a5c45);
+  border-radius: 6px;
+}
+.scroll-feed::-webkit-scrollbar-thumb:hover {
+  background: #2a5c45;
+}
+
+/* ------------------------------------------------------------
+   Pitch-line background pattern (subtle, animated drift)
+   ------------------------------------------------------------ */
+.pitch-bg {
+  position: relative;
+  isolation: isolate;
+}
+.pitch-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  /* translucent base so the BackgroundVideo layer (z-index -3) shows through;
+     body is solid #0a1612 so this still reads correctly when the video is absent */
+  background:
+    radial-gradient(1200px 700px at 50% -10%, rgba(42, 92, 69, 0.22), transparent 65%),
+    radial-gradient(900px 500px at 85% 110%, rgba(201, 162, 39, 0.05), transparent 60%),
+    rgba(10, 22, 18, 0.72);
+}
+.pitch-bg::after {
+  content: '';
+  position: fixed;
+  inset: -60px;
+  z-index: -1;
+  opacity: 0.5;
+  background-image:
+    /* halfway line */
+    linear-gradient(to bottom, transparent 49.85%, rgba(42, 92, 69, 0.35) 49.85%, rgba(42, 92, 69, 0.35) 50.15%, transparent 50.15%),
+    /* centre circle */
+    radial-gradient(circle at 50% 50%, transparent 138px, rgba(42, 92, 69, 0.30) 139px, rgba(42, 92, 69, 0.30) 141px, transparent 142px),
+    /* mowing stripes */
+    repeating-linear-gradient(90deg, rgba(237, 245, 240, 0.012) 0 90px, transparent 90px 180px);
+  pointer-events: none;
+}
+
+/* Animated drifting pitch-lines for the landing hero — dialled back so they
+   support the background video instead of competing with it */
+.pitch-lines-animated {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.55;
+}
+.pitch-lines-animated span {
+  position: absolute;
+  left: -10%;
+  width: 120%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(42, 92, 69, 0.55), transparent);
+  animation: line-drift 9s ease-in-out infinite;
+}
+
+@keyframes line-drift {
+  0%,
+  100% {
+    transform: translateY(0) scaleX(0.96);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-14px) scaleX(1);
+    opacity: 0.8;
+  }
+}
+
+/* ------------------------------------------------------------
+   Display type helpers
+   ------------------------------------------------------------ */
+.display-title {
+  @apply font-display uppercase tracking-tightest;
+}
+.kicker {
+  @apply font-heading font-bold uppercase tracking-broad text-xs;
+}
+
+/* Gold foil text */
+.gold-foil {
+  background: linear-gradient(160deg, #f4dd86 0%, #c9a227 38%, #8f7218 62%, #e7c65a 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 18px rgba(201, 162, 39, 0.25));
+}
+
+/* ------------------------------------------------------------
+   Panels & cards
+   ------------------------------------------------------------ */
+.panel {
+  @apply bg-pitch-900 border border-pitch-700 rounded-lg shadow-card;
+}
+
+.gold-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 162, 39, 0.7), transparent);
+}
+
+/* ------------------------------------------------------------
+   Motion — entrances (150-350ms, tasteful)
+   ------------------------------------------------------------ */
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.anim-card-in {
+  animation: card-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes slot-flip {
+  0% {
+    transform: rotateX(90deg);
+    opacity: 0;
+  }
+  55% {
+    transform: rotateX(-10deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+.anim-slot-flip {
+  animation: slot-flip 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: center 60%;
+  backface-visibility: hidden;
+}
+
+/* gold flash when a slot fills */
+@keyframes slot-flash {
+  0% {
+    box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.9), 0 0 26px rgba(201, 162, 39, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 1px rgba(201, 162, 39, 0), 0 0 0 rgba(201, 162, 39, 0);
+  }
+}
+.anim-slot-flash {
+  animation: slot-flash 1.1s ease-out both;
+}
+@keyframes slot-flash-hot {
+  0% {
+    box-shadow: 0 0 0 1px rgba(228, 87, 46, 0.95), 0 0 26px rgba(228, 87, 46, 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 1px rgba(228, 87, 46, 0), 0 0 0 rgba(228, 87, 46, 0);
+  }
+}
+.anim-slot-flash-hot {
+  animation: slot-flash-hot 1.2s ease-out both;
+}
+
+@keyframes badge-pop {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.anim-badge-pop {
+  animation: badge-pop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* phase banner sweep — gold sheen crossing the divider */
+@keyframes banner-sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(240%);
+  }
+}
+.banner-sheen {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(201, 162, 39, 0.16), transparent);
+  animation: banner-sweep 1.4s ease-out 0.1s both;
+  pointer-events: none;
+}
+
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+.anim-banner-in {
+  animation: banner-in 0.3s ease-out both;
+}
+
+/* typing cursor for minutes */
+@keyframes cursor-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0;
+  }
+}
+.typing-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: #c9a227;
+  animation: cursor-blink 0.9s steps(1) infinite;
+}
+
+/* live pulse dot */
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(201, 162, 39, 0.55);
+  }
+  60% {
+    opacity: 0.75;
+    box-shadow: 0 0 0 7px rgba(201, 162, 39, 0);
+  }
+}
+.anim-pulse-dot {
+  animation: pulse-dot 1.6s ease-out infinite;
+}
+
+/* dissent stamp slam */
+@keyframes stamp-in {
+  0% {
+    transform: scale(1.7) rotate(-14deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.96) rotate(-8deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-8deg);
+  }
+}
+.anim-stamp {
+  animation: stamp-in 0.3s cubic-bezier(0.34, 1.4, 0.64, 1) 0.15s both;
+}
+
+/* nation flag hover lift */
+.nation-card {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.nation-card:hover:not(.nation-locked) {
+  transform: translateY(-4px) scale(1.02);
+}
+
+/* gavel pick treatment */
+@keyframes gavel-glow {
+  0% {
+    box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.65), 0 0 34px rgba(201, 162, 39, 0.32);
+  }
+  100% {
+    box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.35), 0 0 14px rgba(201, 162, 39, 0.1);
+  }
+}
+.anim-gavel {
+  animation: gavel-glow 1.6s ease-out both;
+}
+
+/* skeleton shimmer for loading states */
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(
+    100deg,
+    rgba(30, 58, 47, 0.35) 40%,
+    rgba(42, 92, 69, 0.5) 50%,
+    rgba(30, 58, 47, 0.35) 60%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* percentile mini-bar fill */
+@keyframes bar-fill {
+  from {
+    width: 0%;
+  }
+}
+.anim-bar-fill {
+  animation: bar-fill 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+/* modal entrance */
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.anim-modal-in {
+  animation: modal-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.anim-fade-in {
+  animation: fade-in 0.2s ease-out both;
+}
+
+/* drawer slide */
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+.anim-drawer-in {
+  animation: drawer-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ------------------------------------------------------------
+   Cite badge tooltip — 250ms intent delay, arrow, edge-safe
+   (horizontal clamping handled in CiteText via --tt-shift)
+   ------------------------------------------------------------ */
+.cite-tooltip {
+  pointer-events: none;
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  z-index: 40;
+  transform: translateX(calc(-50% + var(--tt-shift, 0px))) translateY(2px);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  transition-delay: 0s;
+}
+.group\/cite:hover .cite-tooltip,
+.group\/cite:focus-within .cite-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(calc(-50% + var(--tt-shift, 0px))) translateY(0);
+  transition-delay: 0.25s; /* hover intent — no flicker while reading */
+}
+.cite-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - var(--tt-shift, 0px));
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #1e3a2f;
+}
+
+/* ------------------------------------------------------------
+   MODE NAV — sliding gold underline
+   ------------------------------------------------------------ */
+.mode-underline {
+  position: absolute;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(201, 162, 39, 0.2), #c9a227 30%, #e7c65a 50%, #c9a227 70%, rgba(201, 162, 39, 0.2));
+  box-shadow: 0 0 12px rgba(201, 162, 39, 0.55);
+  transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   SCOUT — broadcast lower-third input
+   ------------------------------------------------------------ */
+.scout-input {
+  caret-color: #c9a227;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
+.scout-input:focus {
+  border-color: rgba(201, 162, 39, 0.75);
+  box-shadow:
+    0 0 0 1px rgba(201, 162, 39, 0.35),
+    0 0 28px rgba(201, 162, 39, 0.18),
+    inset 0 1px 0 rgba(237, 245, 240, 0.05);
+}
+
+/* result cards DEAL IN — 3D flip-rise; parent needs .perspective-deck */
+.perspective-deck {
+  perspective: 1100px;
+}
+@keyframes deal-in {
+  0% {
+    opacity: 0;
+    transform: rotateX(38deg) translateY(34px) scale(0.94);
+    filter: brightness(1.6);
+  }
+  60% {
+    opacity: 1;
+    transform: rotateX(-6deg) translateY(-3px) scale(1.005);
+    filter: brightness(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateX(0) translateY(0) scale(1);
+    filter: brightness(1);
+  }
+}
+.anim-deal-in {
+  animation: deal-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: center 130%;
+  backface-visibility: hidden;
+}
+
+/* style-match glow ring around scout result cards */
+@keyframes ring-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.45), 0 0 22px rgba(201, 162, 39, 0.16);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.8), 0 0 34px rgba(201, 162, 39, 0.3);
+  }
+}
+.glow-ring {
+  animation: ring-breathe 2.6s ease-in-out infinite;
+}
+
+/* pipeline tool chip — active pulse */
+@keyframes chip-run {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.55), 0 0 14px rgba(201, 162, 39, 0.22);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.95), 0 0 24px rgba(201, 162, 39, 0.45);
+  }
+}
+.chip-running {
+  animation: chip-run 1.15s ease-in-out infinite;
+}
+
+/* gold summary strip sheen */
+@keyframes strip-sheen {
+  from {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(320%) skewX(-18deg);
+  }
+}
+.summary-sheen {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 38%;
+  background: linear-gradient(100deg, transparent, rgba(201, 162, 39, 0.14), transparent);
+  animation: strip-sheen 2.4s ease-in-out 0.3s both;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   EXPLORER — pool cards, drawer, trend chart
+   ------------------------------------------------------------ */
+.pool-card {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.pool-card:hover {
+  transform: translateY(-4px);
+}
+
+/* SVG trend line draws itself on */
+@keyframes dash-in {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.chart-line {
+  stroke-dasharray: 720;
+  stroke-dashoffset: 720;
+  animation: dash-in 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards;
+}
+@keyframes chart-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.chart-area {
+  animation: chart-fade 0.9s ease-out 0.5s both;
+}
+
+/* rise-in for staggered rail/grid entries */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.anim-rise-in {
+  animation: rise-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ------------------------------------------------------------
+   LANDING — cinematic broadcast opening (NationPicker only)
+   ------------------------------------------------------------ */
+/* fixed "clear window" — brightens the video behind the hero title so the
+   dribble reads clearly; sits above the .pitch-bg tint, below the hero UI */
+.landing-clear-window {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  backdrop-filter: brightness(1.24) contrast(1.05) saturate(1.08);
+  -webkit-backdrop-filter: brightness(1.24) contrast(1.05) saturate(1.08);
+  -webkit-mask-image: radial-gradient(56% 44% at 50% 28%, black 30%, transparent 100%);
+  mask-image: radial-gradient(56% 44% at 50% 28%, black 30%, transparent 100%);
+}
+
+/* nation grid panel — frosted glass so flags don't fight the video */
+.landing-grid-panel {
+  background: rgba(10, 22, 18, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 1px 0 rgba(237, 245, 240, 0.04) inset, 0 18px 44px rgba(0, 0, 0, 0.35);
+}
+
+/* live match ticker — lower-third strip, seamless marquee (content is
+   rendered twice in NationPicker; track slides exactly one half) */
+.ticker-clip {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent);
+}
+.ticker-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  white-space: nowrap;
+}
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* broadcast title-sequence reveal — kicker → title → tagline → chips →
+   ticker → grid; static (no hidden frames) when reduced motion is preferred */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes hero-title-reveal {
+    from {
+      opacity: 0;
+      transform: scale(1.06) translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+  .anim-hero-kicker {
+    animation: hero-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+  }
+  .anim-hero-title {
+    animation: hero-title-reveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+  }
+  .anim-hero-tag {
+    animation: hero-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+  }
+  .anim-hero-chips {
+    animation: hero-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both;
+  }
+  .anim-hero-ticker {
+    animation: hero-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.9s both;
+  }
+  .anim-hero-grid {
+    animation: hero-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.05s both;
+  }
+  .ticker-track {
+    animation: ticker-scroll 34s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* ------------------------------------------------------------
+   LANDING — monochrome marketing page scope (.landing-mono)
+   Pure #000 / white theme, Inter + Instrument Serif. Scoped so
+   the Federation War Room theme inside the app is untouched.
+   ------------------------------------------------------------ */
+.landing-mono {
+  --background: 0 0% 0%;
+  --foreground: 0 0% 100%;
+  --card: 0 0% 5%;
+  --muted-foreground: 0 0% 65%;
+  --border: 0 0% 20%;
+  --hero-subtitle: 210 17% 95%;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: 'Inter', system-ui, sans-serif;
+}
+.landing-mono ::selection {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+/* Liquid glass (Mindloop-style) — subtle luminosity glass with edge sheen */
+.liquid-glass {
+  background: rgba(255, 255, 255, 0.01);
+  background-blend-mode: luminosity;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: none;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.15) 20%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(255, 255, 255, 0.15) 80%,
+    rgba(255, 255, 255, 0.45) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   ELEVATION PASS — additive utilities (UI-PUSH agent)
+   ------------------------------------------------------------ */
+
+/* Broadcast-truck monitor scanlines — Judges Panel trace feed */
+.scanlines {
+  position: relative;
+}
+.scanlines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(237, 245, 240, 0.022) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/* worn rubber-stamp ink texture for the dissent stamp */
+.stamp-texture.absolute {
+  position: absolute;
+}
+.stamp-texture::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image:
+    radial-gradient(rgba(10, 22, 18, 0.5) 0.5px, transparent 0.9px),
+    radial-gradient(rgba(10, 22, 18, 0.35) 0.5px, transparent 1px);
+  background-size: 3px 3px, 5px 5px;
+  background-position: 0 0, 1.5px 2px;
+  mix-blend-mode: multiply;
+}
+
+/* intent-preview hover caption for the scout example chips —
+   parent needs `group/chip relative` */
+.chip-caption {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 7px);
+  z-index: 30;
+  transform: translateX(-50%) translateY(3px);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+  transition-delay: 0s;
+}
+.group\/chip:hover .chip-caption,
+.group\/chip:focus-visible .chip-caption {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+  transition-delay: 0.18s; /* hover intent — chips stay quiet while scanning */
+}
+.chip-caption::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 4px solid transparent;
+  border-top-color: #1e3a2f;
+}
+
+/* dossier section rule — numbered kicker + hairline (PlayerDrawer et al.) */
+.section-rule {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, rgba(30, 58, 47, 0.9), rgba(30, 58, 47, 0.25));
+}
+
+/* ------------------------------------------------------------
+   PRINT — the Verdict Sheet as a matchday programme on white
+   ------------------------------------------------------------ */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body {
+    background: #fff !important;
+  }
+  .pitch-bg::before,
+  .pitch-bg::after {
+    display: none !important;
+  }
+  /* only the verdict sheet prints */
+  body * {
+    visibility: hidden;
+  }
+  .verdict-print,
+  .verdict-print * {
+    visibility: visible;
+  }
+  .verdict-print {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    margin: 0;
+    background: #fff !important;
+    border-color: #8f7218 !important;
+    box-shadow: none !important;
+    animation: none !important;
+  }
+  .verdict-print * {
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    color: #16211b !important;
+    border-color: #b9a35c !important;
+    animation: none !important;
+  }
+  /* gold foil headline → solid deep gold ink */
+  .verdict-print .gold-foil {
+    background: none !important;
+    -webkit-background-clip: initial !important;
+    background-clip: initial !important;
+    -webkit-text-fill-color: #8f7218 !important;
+    color: #8f7218 !important;
+    filter: none !important;
+  }
+  .verdict-print .text-gold,
+  .verdict-print .text-gold-soft,
+  .verdict-print [class*='text-gold'] {
+    color: #8f7218 !important;
+  }
+  .verdict-print .text-hot,
+  .verdict-print [class*='text-hot'] {
+    color: #b23a1a !important;
+  }
+  .verdict-print .gold-rule {
+    background: #8f7218 !important;
+    opacity: 0.6;
+  }
+  .verdict-print .typing-cursor,
+  .no-print {
+    display: none !important;
+  }
+}
