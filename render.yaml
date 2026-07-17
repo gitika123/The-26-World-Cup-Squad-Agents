@@ -19,7 +19,7 @@ services:
   - type: web
     name: the26-backend
     runtime: docker
-    plan: starter                # free also works; starter avoids cold starts mid-demo
+    plan: free                   # no card required; free sleeps after ~15 min idle — ping /api/health before demoing
     dockerfilePath: ./the26/backend/Dockerfile
     dockerContext: ./the26
     healthCheckPath: /api/health
