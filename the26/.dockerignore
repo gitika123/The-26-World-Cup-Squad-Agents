@@ -1,0 +1,27 @@
+# Docker build context hygiene for the26/ (context root for backend image).
+# CRITICAL: never bake secrets into an image.
+.env
+*.env
+!.env.example
+
+# Generated / runtime state — the container seeds its own embedded Qdrant.
+backend/qdrant_local/
+backend/recordings/
+cite_check.log
+
+# Python cruft
+**/__pycache__/
+**/*.pyc
+.venv/
+venv/
+
+# Node — frontend has its own build context (the26/frontend with its own .dockerignore)
+frontend/node_modules/
+frontend/dist/
+
+# Repo docs & local-only files not needed inside images
+docs/
+deploy/DEPLOY.md
+data/downloaded_files/
+.git/
+.gitignore

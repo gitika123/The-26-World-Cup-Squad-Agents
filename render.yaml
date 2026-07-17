@@ -1,0 +1,67 @@
+# =============================================================================
+# The 26 — Render Blueprint (Infrastructure-as-Code)
+#
+# NOTE: Render only auto-discovers a blueprint named `render.yaml` at the REPO
+# ROOT. This repo keeps it at the26/deploy/render.yaml — copy it to the repo
+# root before clicking "New → Blueprint" (see the26/deploy/DEPLOY.md):
+#     cp the26/deploy/render.yaml render.yaml   (then commit + push)
+#
+# All paths below are therefore RELATIVE TO THE REPO ROOT.
+#
+# Keyless-first: with every sync:false var left blank the backend still runs
+# (mock LLM committee, local citation verification, embedded Qdrant seeded on
+# first boot inside the container). Paste keys in the Render dashboard to go
+# live with Lyzr + Enkrypt + Qdrant Cloud — no code changes.
+# =============================================================================
+
+services:
+  # ---- Backend: FastAPI + committee engine (Docker) -------------------------
+  - type: web
+    name: the26-backend
+    runtime: docker
+    plan: starter                # free also works; starter avoids cold starts mid-demo
+    dockerfilePath: ./the26/backend/Dockerfile
+    dockerContext: ./the26
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # --- provider switches (flip to mock/local anytime to go keyless) ------
+      - key: LLM_PROVIDER
+        value: lyzr
+      - key: GUARDRAILS_PROVIDER
+        value: enkrypt
+      - key: QDRANT_MODE
+        value: cloud
+      - key: VOICE_PROVIDER
+        value: deepgram
+      # --- secrets: set in the Render dashboard, never committed -------------
+      - key: DEEPGRAM_API_KEY
+        sync: false
+      - key: LYZR_API_KEY
+        sync: false
+      - key: LYZR_AGENT_ID
+        sync: false              # the26 committee-voice agent: 6a59b83bce10632e6b2f3317
+      - key: ENKRYPTAI_API_KEY
+        sync: false
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
+
+  # ---- Frontend: static site with /api rewrite to the backend ---------------
+  - type: web
+    name: the26-frontend
+    runtime: static
+    buildCommand: cd the26/frontend && npm ci && npm run build
+    staticPublishPath: ./the26/frontend/dist
+    autoDeploy: true
+    routes:
+      # Proxy-style rewrite: the SPA calls same-origin /api/*; Render forwards
+      # to the backend service URL (adjust host if you rename the service).
+      - type: rewrite
+        source: /api/*
+        destination: https://the26-backend.onrender.com/api/*
+      # SPA fallback
+      - type: rewrite
+        source: /*
+        destination: /index.html
