@@ -52,7 +52,9 @@ services:
   - type: web
     name: the26-frontend
     runtime: static
-    buildCommand: cd the26/frontend && npm ci && npm run build
+    # npm install (not ci): the lockfile omits Linux-only optional packages when
+    # generated on Windows (@emnapi/* — known npm optional-deps quirk).
+    buildCommand: cd the26/frontend && npm install --no-audit --no-fund && npm run build
     staticPublishPath: ./the26/frontend/dist
     autoDeploy: true
     routes:
