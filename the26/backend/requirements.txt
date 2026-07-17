@@ -1,0 +1,7 @@
+# The 26 — backend dependencies (all keyless-friendly)
+fastapi>=0.110
+uvicorn[standard]>=0.29
+qdrant-client>=1.9
+httpx>=0.27
+# Optional: nicer SSE helper (we hand-roll StreamingResponse, but keep this available)
+sse-starlette>=2.0

@@ -1,0 +1,2 @@
+# DATA workstream deps — everything runs keyless & offline (no embedding models).
+qdrant-client>=1.9,<2

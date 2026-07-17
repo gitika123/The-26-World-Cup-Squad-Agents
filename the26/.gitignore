@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Embedded Qdrant local store (regenerate: python data/generate_dataset.py && python data/ingest.py)
+backend/qdrant_local/
+
+# Session recordings (generated at runtime)
+backend/recordings/
+
+# Node
+node_modules/
+dist/
+
+# Env
+.env
